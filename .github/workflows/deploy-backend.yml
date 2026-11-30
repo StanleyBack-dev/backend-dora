@@ -22,7 +22,13 @@ jobs:
   deploy:
     name: Deploy to Vercel (Production)
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    # A workflow_run has secrets whatever started the CI, and `branches` only
+    # compares names: a fork's branch may also be called "master". Only pushes
+    # to this repository get through.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
 
     steps:
       - name: Checkout code
