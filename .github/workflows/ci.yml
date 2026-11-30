@@ -14,6 +14,7 @@ permissions:
 
 # Release PRs (release-please--…) only bump the version and the CHANGELOG:
 # every job is skipped there, which counts as passing for required checks.
+# Only in this repository: a fork could pick that branch name to skip them.
 # Pushes to master still run everything (the deploy waits for this run).
 
 # A new push to the same PR cancels the run that became outdated.
@@ -26,7 +27,7 @@ jobs:
   # (Conventional Commits: feat, fix, refactor…), so a PR must follow them.
   commits:
     name: commits
-    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release-please--')
+    if: github.event_name == 'pull_request' && (!startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,7 +48,7 @@ jobs:
 
   format:
     name: format
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    if: ${{ !startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +62,7 @@ jobs:
 
   lint:
     name: lint
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    if: ${{ !startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -75,7 +76,7 @@ jobs:
 
   typecheck:
     name: typecheck
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    if: ${{ !startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -88,7 +89,7 @@ jobs:
 
   test:
     name: test
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    if: ${{ !startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -101,7 +102,7 @@ jobs:
 
   build:
     name: build
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    if: ${{ !startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -114,7 +115,7 @@ jobs:
 
   schema:
     name: schema
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    if: ${{ !startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
